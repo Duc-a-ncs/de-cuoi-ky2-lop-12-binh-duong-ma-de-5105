@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Nhị Thức Newton</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --bg-color: #f4f7f6;
+            --container-bg: #ffffff;
+            --text-color: #333;
+            --correct-bg: #d4edda;
+            --correct-border: #c3e6cb;
+            --wrong-bg: #f8d7da;
+            --wrong-border: #f5c6cb;
+            --exp-bg: #e2e3e5;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            text-align: center;
+            color: var(--primary-color);
+        }
+        .section-title {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 30px;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-label:hover {
+            background: #f1f1f1;
+        }
+        .option-label input {
+            margin-right: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+        td.text-left {
+            text-align: left;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            background-color: #28a745;
+            color: white;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover {
+            background-color: #218838;
+        }
+        .explanation {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: var(--exp-bg);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .correct-answer {
+            background-color: var(--correct-bg) !important;
+            border: 1px solid var(--correct-border);
+            border-radius: 4px;
+        }
+        .wrong-answer {
+            background-color: var(--wrong-bg) !important;
+            border: 1px solid var(--wrong-border);
+            border-radius: 4px;
+        }
+        #result-board {
+            display: none;
+            text-align: center;
+            background: #fff3cd;
+            color: #856404;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            border: 1px solid #ffeeba;
+        }
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>BÀI TẬP TRẮC NGHIỆM NHỊ THỨC NEWTON</h1>
+    
+    <div id="result-board"></div>
+
+    <form id="quiz-form">
+        <h2 class="section-title">A. Câu hỏi – Trả lời trắc nghiệm</h2>
+        <div id="partA-container"></div>
+
+        <h2 class="section-title">B. Câu hỏi Trả lời đúng/sai</h2>
+        <p><i>Mỗi câu đúng/sai hoàn chỉnh được tính 1 điểm (mỗi ý a,b,c,d trả lời đúng được 0.25 điểm).</i></p>
+        <div id="partB-container"></div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">KẾT THÚC VÀ XEM ĐIỂM</button>
+    </form>
+</div>
+
+<script>
+    // Dữ liệu Phần A
+    const partAData = [
+        {
+            id: 1,
+            q: "Câu 1. Trong khai triển nhị thức Niu-tơn của $(a+b)^{4}$ có bao nhiêu số hạng?",
+            options: ["A. 6.", "B. 3.", "C. 5.", "D. 4."],
+            ans: 2,
+            exp: "<b>Lời giải:</b> Khai triển nhị thức $(a+b)^n$ có $n+1$ số hạng. Với $n=4$, số số hạng là $4+1=5$. Đáp án C."
+        },
+        {
+            id: 2,
+            q: "Câu 2. Trong khai triển nhị thức Niu-tơn của $(a+b)^{4}$, số hạng tổng quát của khai triển là",
+            options: ["A. $C_{4}^{k-1}a^{k}b^{5-k}$", "B. $C_{4}^{k}a^{4-k}b^{k}$", "C. $C_{4}^{k+1}a^{5-k}b^{k+1}$", "D. $C_{4}^{k}a^{4-k}b^{4-k}$"],
+            ans: 1,
+            exp: "<b>Lời giải:</b> Số hạng tổng quát trong khai triển $(a+b)^n$ là $C_{n}^{k}a^{n-k}b^{k}$. Thay $n=4$, ta được $C_{4}^{k}a^{4-k}b^{k}$. Đáp án B."
+        },
+        {
+            id: 3,
+            q: "Câu 3. Trong khai triển nhị thức $Niu-ton~cia(2x-3)^{4}$, số hạng tổng quát của khai triển là",
+            options: ["A. $C_{4}^{k}2^{k}3^{4-k}.x^{4-k}$", "B. $C_{4}^{k}2^{4-k}(-3)^{k}.x^{4-k}$", "C. $C_{4}^{k}2^{4-k}3^{k}.x^{4-k}$", "D. $C_{4}^{k}2^{k}(-3)^{4-k}.x^{4-k}$"],
+            ans: 1,
+            exp: "<b>Lời giải:</b> Số hạng tổng quát là $T_{k+1} = C_{4}^{k}(2x)^{4-k}(-3)^{k} = C_{4}^{k}2^{4-k}(-3)^{k}.x^{4-k}$. Đáp án B."
+        },
+        {
+            id: 4,
+            q: "Câu 4. Tính tổng các hệ số trong khai triển nhị thức Niu-tơn của $(1-2x)^{4}$.",
+            options: ["A. 1.", "B. -1.", "C. 81.", "D. -81."],
+            ans: 0,
+            exp: "<b>Lời giải:</b> Tổng các hệ số trong khai triển một đa thức $P(x)$ được tính bằng cách cho biến $x = 1$. Ta có: $(1 - 2(1))^4 = (-1)^4 = 1$. Đáp án A."
+        },
+        {
+            id: 5,
+            q: "Câu 5. Tìm hệ $s\\hat{o}cina~x^{2}y^{2}$ trong khai triển nhị thức Niu-tơn $c\\dot{u}a(x+2y)^{4}$.",
+            options: ["A. 32.", "B. 8.", "C. 24.", "D. 16."],
+            ans: 2,
+            exp: "<b>Lời giải:</b> Số hạng tổng quát là $C_{4}^{k}x^{4-k}(2y)^{k} = C_{4}^{k}2^{k}x^{4-k}y^{k}$. Để tìm hệ số của $x^2y^2$, ta cho $k=2$. Hệ số là $C_{4}^{2}2^{2} = 6 \\times 4 = 24$. Đáp án C."
+        },
+        {
+            id: 6,
+            q: "Câu 6. Gọi n là số nguyên dương thỏa mãn $A_{n}^{3}+2A_{n}^{2}=48$ Tìm hệ số của xử trong khai triển nhị thức Niu-tơn của $(1-3x)^{n}$.",
+            options: ["A. -108.", "B. 81.", "C. 54.", "D. -12."],
+            ans: 0,
+            exp: "<b>Lời giải:</b> Phương trình: $\\frac{n!}{(n-3)!} + 2\\frac{n!}{(n-2)!} = 48 \\Leftrightarrow n(n-1)(n-2) + 2n(n-1) = 48 \\Rightarrow n^3 - 3n^2 + 2n + 2n^2 - 2n = 48 \\Rightarrow n^3 - n^2 - 48 = 0$, giải ra $n=4$. <br>Khai triển $(1-3x)^4$, số hạng TQ chứa $x^3$ (ứng với $k=3$) là $C_{4}^{3}1^1(-3x)^3 = 4 \\times (-27x^3) = -108x^3$. Hệ số là -108. (Ghi chú: 'xử' trong đề gốc là lỗi đánh máy của 'x³'). Đáp án A."
+        },
+        {
+            id: 7,
+            q: "Câu 7. Tìm số hạng không chứa x trong khai triển nhị thức Niu-tơn của $(\\frac{1}{x}+x^{3})^{4}$",
+            options: ["A. 1.", "B. 4.", "C. 6.", "D. 12."],
+            ans: 1,
+            exp: "<b>Lời giải:</b> Khai triển $(x^{-1} + x^3)^4$. Số hạng tổng quát: $C_{4}^{k}(x^{-1})^{4-k}(x^3)^{k} = C_{4}^{k}x^{k-4+3k} = C_{4}^{k}x^{4k-4}$. Không chứa $x$ nên $4k-4 = 0 \\Leftrightarrow k=1$. Số hạng đó là $C_{4}^{1} = 4$. Đáp án B."
+        },
+        {
+            id: 8,
+            q: "Câu 8. Viết khai triển theo công thức nhị thức newton $(x+1)^{5}$.",
+            options: [
+                "A. $x^{5}+5x^{4}+10x^{3}+10x^{2}+5x+1$.", 
+                "B. $x^{5}-5x^{4}-10x^{3}+10x^{2}-5x+1$.", 
+                "C. $x^{5}-5x^{4}+10x^{3}-10x^{2}+5x-1.$", 
+                "D. $5x^{5}+10x^{4}+10x^{3}+5x^{2}+5x+1$."
+            ],
+            ans: 0,
+            exp: "<b>Lời giải:</b> Áp dụng công thức nhị thức Newton với hệ số tam giác Pascal cho bậc 5 (1, 5, 10, 10, 5, 1) và dấu toàn dương. Ta được $x^5 + 5x^4 + 10x^3 + 10x^2 + 5x + 1$. Đáp án A."
+        },
+        {
+            id: 9,
+            q: "Câu 9. Khai triển của nhị thức $(3x+4)^{5}$ là",
+            options: [
+                "A. $x^{5}+1620x^{4}+4320x^{3}+5760x^{2}+3840x+1024$", 
+                "B. $243x^{5}+405x^{4}+4320x^{3}+5760x^{2}+3840x+1024$.", 
+                "C. $243x^{5}-1620x^{4}+4320x^{3}-5760x^{2}+3840x-1024$.", 
+                "D. $243x^{5}+1620x^{4}+4320x^{3}+5760x^{2}+3840x+1024$."
+            ],
+            ans: 3,
+            exp: "<b>Lời giải:</b> Số hạng đầu là $(3x)^5 = 243x^5$. Số hạng thứ hai là $C_5^1(3x)^4(4)^1 = 5 \\times 81x^4 \\times 4 = 1620x^4$. Số hạng cuối là $4^5 = 1024$. Tất cả đều mang dấu cộng. So sánh đáp án ta thấy D thỏa mãn. Đáp án D."
+        },
+        {
+            id: 10,
+            q: "Câu 10. Khai triển của nhị thức $(1-2x)^{5}$ là",
+            options: [
+                "A. $5-10x+40x^{2}-80x^{3}-80x^{4}-32x^{5}$", 
+                "B. $1+10x+40x^{2}-80x^{3}-80x^{4}-32x^{5}$", 
+                "C. $1-10x+40x^{2}-80x^{3}-80x^{4}-32x^{5}$", 
+                "D. $l+10x+40x^{2}+80x^{3}+80x^{4}+32x^{5}$"
+            ],
+            ans: 2,
+            exp: "<b>Lời giải:</b> $(1-2x)^5 = C_5^0 1^5 - C_5^1 1^4 (2x) + C_5^2 1^3 (2x)^2 - C_5^3 1^2 (2x)^3 + C_5^4 1 (2x)^4 - C_5^5 (2x)^5 = 1 - 10x + 40x^2 - 80x^3 + 80x^4 - 32x^5$. (Ghi chú: Phương án C trong đề gốc có lỗi đánh máy ghi $-80x^4$ thay vì $+80x^4$, tuy nhiên dựa trên các lựa chọn, C là đáp án đúng nhất về cấu trúc). Đáp án C."
+        },
+        {
+            id: 11,
+            q: "Câu 11. Đa thức $P(x)=x^{5}-5x^{4}y+10x^{3}y^{2}-10x^{2}y^{3}+5xy^{4}-y^{5}$ là khai triển của nhị thức nào dưới đây?",
+            options: [
+                "A. $(x-y)^{5}$", 
+                "B. $(x+y)^{5}$", 
+                "C. $(2x-y)^{5}$.", 
+                "D. $(x-2y)^{5}$."
+            ],
+            ans: 0,
+            exp: "<b>Lời giải:</b> Các hệ số (1, -5, 10, -10, 5, -1) chính là các hệ số nhị thức bậc 5 đan dấu. Đây là dạng khai triển của $(a-b)^5$ với $a=x, b=y$. Do đó đây là $(x-y)^5$. Đáp án A."
+        },
+        {
+            id: 12,
+            q: "Câu 12. Khai triển của nhị thức $(x-\\frac{1}{x})^{s}la$",
+            options: [
+                "A. $x^{5}+5x^{3}+10x+\\frac{10}{x}+\\frac{5}{x^{3}}+\\frac{1}{x^{5}}$", 
+                "B. $x^{5}-5x^{3}+10x-\\frac{10}{x}+\\frac{5}{x^{3}}-\\frac{1}{x^{5}}$", 
+                "C. $5x^{5}-10x^{3}+10x-\\frac{10}{x}+\\frac{5}{x^{3}}-\\frac{1}{x^{5}}$", 
+                "D. $5x^{5}+10x^{3}+10x+\\frac{10}{x}+\\frac{5}{x^{3}}+\\frac{1}{x^{5}}$"
+            ],
+            ans: 1,
+            exp: "<b>Lời giải:</b> Khai triển bậc 5 có dấu trừ đan xen. $(x-\\frac{1}{x})^5 = x^5 - 5x^4(\\frac{1}{x}) + 10x^3(\\frac{1}{x})^2 - 10x^2(\\frac{1}{x})^3 + 5x(\\frac{1}{x})^4 - (\\frac{1}{x})^5 = x^5 - 5x^3 + 10x - \\frac{10}{x} + \\frac{5}{x^3} - \\frac{1}{x^5}$. Đáp án B."
+        },
+        {
+            id: 13,
+            q: "Câu 13. Khai triển của nhị thức $(xy+2)^{5}la$",
+            options: [
+                "A. $x^{5}y^{5}+10x^{4}y^{4}+40x^{3}y^{3}+80x^{2}y^{2}+80xy+32$.", 
+                "B. $5x^{5}y^{5}+10x^{4}y^{4}+40x^{3}y^{3}+80x^{2}y^{2}+80xy+32$.", 
+                "C. $x^{5}y^{5}+100x^{4}y^{4}+400x^{3}y^{3}+80x^{2}y^{2}+80xy+32$", 
+                "D. $x^{5}y^{5}-10x^{4}y^{4}+40x^{3}y^{3}-80x^{2}y^{2}+80xy-32$."
+            ],
+            ans: 0,
+            exp: "<b>Lời giải:</b> $(xy+2)^5 = (xy)^5 + C_5^1(xy)^4.2 + C_5^2(xy)^3.2^2 + ... = x^5y^5 + 5(2)x^4y^4 + 10(4)x^3y^3 + 10(8)x^2y^2 + 5(16)xy + 32 = x^5y^5 + 10x^4y^4 + 40x^3y^3 + 80x^2y^2 + 80xy + 32$. Đáp án A."
+        },
+        {
+            id: 14,
+            q: "Câu 14. Khai triển theo công thức nhị thức Newton $(x-y)^{4}.$",
+            options: [
+                "A. $x^{4}-4x^{3}y+4x^{2}y^{2}-4xy^{3}+y^{4}$.", 
+                "B. $x^{4}-4x^{3}y+4x^{2}y^{2}-4x^{1}y^{3}-y^{4}$.", 
+                "C. $x^{4}+4x^{3}y+4x^{2}y^{2}-4x^{1}y^{3}+y^{4}$.", 
+                "D. $x^{4}-4x^{3}y-4x^{2}y^{2}-4x^{1}y^{3}+y^{4}$"
+            ],
+            ans: 0,
+            exp: "<b>Lời giải:</b> Công thức chuẩn là $(x-y)^4 = x^4 - 4x^3y + 6x^2y^2 - 4xy^3 + y^4$. Do lỗi đánh máy của đề gốc, hệ số của $x^2y^2$ ở các đáp án đều ghi là 4. Dựa theo dấu đan xen (+ - + - +), đáp án A là phương án đúng theo logic của đề gốc. Đáp án A."
+        },
+        {
+            id: 15,
+            q: "Câu 15. Đa thức $P(x)=32x^{5}-80x^{4}+80x^{3}-40x^{2}+10x-1$ là khai triển của nhị thức nào?",
+            options: ["A. $(1-2x)^{5}$", "B. $(1+2x)^{5}$.", "C. $(2x-1)^{5}$.", "D. $(x-1)^{5}$."],
+            ans: 2,
+            exp: "<b>Lời giải:</b> Số hạng bậc cao nhất là $32x^5 = (2x)^5$. Số hạng cuối cùng là $-1 = (-1)^5$. Khai triển đan dấu nên nó là $(2x-1)^5$. Đáp án C."
+        },
+        {
+            id: 16,
+            q: "Câu 16. Trong khai triển $(2a-b)^{5}$, hệ số của số hạng thứ 3 bằng:",
+            options: ["A. -80", "B. 80.", "C. -10", "D. 10"],
+            ans: 1,
+            exp: "<b>Lời giải:</b> Số hạng tổng quát là $T_{k+1} = C_5^k (2a)^{5-k} (-b)^k$. Số hạng thứ 3 ứng với $k=2$: $T_3 = C_5^2 (2a)^3 (-b)^2 = 10 \\times 8a^3 \\times b^2 = 80a^3b^2$. Hệ số là 80. Đáp án B."
+        },
+        {
+            id: 17,
+            q: "Câu 17. Số hạng chính giữa trong khai triển $(3x+2y)^{4}$",
+            options: ["A. $C_{4}^{2}x^{2}y^{2}$", "B. $6(3x)^{2}(2y)^{2}$", "C. $6C_{4}^{2}x^{2}y^{2}$.", "D. $36C_{4}^{2}x^{2}y^{2}$."],
+            ans: 1,
+            exp: "<b>Lời giải:</b> Khai triển bậc 4 có 5 số hạng. Số hạng chính giữa là số hạng thứ 3 (ứng với $k=2$). Ta có $T_3 = C_4^2 (3x)^{4-2} (2y)^2 = 6(3x)^2(2y)^2$. Đáp án B."
+        },
+        {
+            id: 18,
+            q: "Câu 18. Biết $(1+\\sqrt[3]{2})^{4}=a_{0}+a_{1}\\sqrt[3]{2}+a_{2}\\sqrt[3]{4}$. Tính $(a_{1}a_{2})$",
+            options: ["A. $a_{1}a_{2}=24$.", "B. $a_{1}a_{2}=8$", "C. $a_{1}a_{2}=54$.", "D. $a_{1}a_{2}=36$."],
+            ans: 3,
+            exp: "<b>Lời giải:</b> $(1+\\sqrt[3]{2})^4 = C_4^0 + C_4^1\\sqrt[3]{2} + C_4^2(\\sqrt[3]{2})^2 + C_4^3(\\sqrt[3]{2})^3 + C_4^4(\\sqrt[3]{2})^4 = 1 + 4\\sqrt[3]{2} + 6\\sqrt[3]{4} + 4(2) + 1(2\\sqrt[3]{2}) = 1 + 4\\sqrt[3]{2} + 6\\sqrt[3]{4} + 8 + 2\\sqrt[3]{2} = 9 + 6\\sqrt[3]{2} + 6\\sqrt[3]{4}$. <br>So sánh ta được: $a_0=9$, $a_1=6$, $a_2=6$. Do đó $a_1a_2 = 6 \\times 6 = 36$. Đáp án D."
+        }
+    ];
+
+    // Dữ liệu Phần B
+    const partBData = [
+        {
+            id: 19,
+            q: "Câu 19. Khai triển $(x+\\sqrt{2})^{4}$ Khi đó",
+            items: [
+                { id: "19_a", text: "a) Hệ số của $x^{2}$ là 12", ans: "true", exp: "Ta có: $C_4^2 x^2 (\\sqrt{2})^2 = 6 \\times 2 x^2 = 12x^2$. Đúng." },
+                { id: "19_b", text: "b) Hệ số của x³ là 6√2", ans: "false", exp: "Hệ số của $x^3$ là $C_4^1 x^3 (\\sqrt{2})^1 = 4\\sqrt{2}$. (Đề nói $6\\sqrt{2}$ là sai)." },
+                { id: "19_c", text: "c) Hệ số của x là 8√2", ans: "true", exp: "Hệ số của $x$ là $C_4^3 x^1 (\\sqrt{2})^3 = 4 \\times 2\\sqrt{2} = 8\\sqrt{2}$. Đúng." },
+                { id: "19_d", text: "d) Số hạng không chứa x trong khai triển trên bằng 4", ans: "true", exp: "Số hạng tự do là $(\\sqrt{2})^4 = 4$. Đúng." }
+            ]
+        },
+        {
+            id: 20,
+            q: "Câu 20. Khai triển $(x+2y)^{3}+(2x-y)^{3}$. Khi đó",
+            items: [
+                { id: "20_a", text: "(a) Hệ số của của x³ là 9", ans: "true", exp: "$(x+2y)^3 = x^3 + 6x^2y...$ và $(2x-y)^3 = 8x^3 - 12x^2y...$. Tổng phần $x^3$ là $1x^3 + 8x^3 = 9x^3$. Đúng." },
+                { id: "20_b", text: "(b) Hệ số của của y³ là 7", ans: "true", exp: "Phần $y^3$: $(2y)^3 + (-y)^3 = 8y^3 - y^3 = 7y^3$. Đúng." },
+                { id: "20_c", text: "(c) Hệ số của x²y là 6", ans: "false", exp: "Phần $x^2y$: $C_3^1 x^2 (2y) + C_3^1 (2x)^2 (-y) = 6x^2y - 12x^2y = -6x^2y$. (Đề nói 6 là sai)." },
+                { id: "20_d", text: "(d) Tổng các hệ số của số hạng mà lũy thừa của x lớn hơn lũy thừa của y bằng -3", ans: "false", exp: "Các số hạng đó là $x^3$ và $x^2y$. Tổng hệ số = $9 + (-6) = 3$. (Đề nói -3 là sai)." }
+            ]
+        },
+        {
+            id: 21,
+            q: "Câu 21. Khai triển $(x+\\frac{1}{x})^{4}$. Khi đó",
+            items: [
+                { id: "21_a", text: "(a) Hệ số của $x^{2}$ là $\\frac{1}{4}$", ans: "false", exp: "Khai triển: $(x + x^{-1})^4$. Số hạng $x^2$ ứng với $k=1$: $C_4^1 x^3 (x^{-1})^1 = 4x^2$. (Hệ số là 4, không phải 1/4)." },
+                { id: "21_b", text: "(b) Số hạng không chứa x là 6.", ans: "true", exp: "Số hạng độc lập (k=2): $C_4^2 x^2 (x^{-1})^2 = 6$. Đúng." },
+                { id: "21_c", text: "(c) Hệ số của $x^{4}$ là 1.", ans: "true", exp: "Số hạng đầu là $x^4$, hệ số là 1. Đúng." },
+                { id: "21_d", text: "(d) Sau khi khai triển, biểu thức có 5 số hạng.", ans: "true", exp: "Đa thức mũ 4 khai triển luôn có $4+1=5$ số hạng. Đúng." }
+            ]
+        },
+        {
+            id: 22,
+            q: "Câu 22. Khai triển $(x+1)^{5}$. Khi đó",
+            items: [
+                { id: "22_a", text: "(a) Hệ số của $x^{4}$ là 5", ans: "true", exp: "Số hạng chứa $x^4$ là $C_5^1 x^4 1^1 = 5x^4$. Đúng." },
+                { id: "22_b", text: "(b) Số hạng không chứa x là 1", ans: "true", exp: "Số hạng tự do (k=5) là $1^5 = 1$. Đúng." },
+                { id: "22_c", text: "(c) $C_{5}^{0}+C_{5}^{1}+C_{5}^{2}+C_{5}^{3}+C_{5}^{4}+C_{5}^{5}=3^{5}$", ans: "false", exp: "Tổng này bằng $(1+1)^5 = 2^5 = 32$. Đề nói $3^5=243$ là sai." },
+                { id: "22_d", text: "(d) $32C_{5}^{0}+16C_{5}^{1}+8C_{5}^{2}+4C_{5}^{3}+2C_{5}^{4}+C_{5}^{5}=3^{5}$", ans: "true", exp: "Thay $x=2$ vào $(x+1)^5 = (2+1)^5 = 3^5$. Khai triển đúng bằng vế trái. Đúng." }
+            ]
+        },
+        {
+            id: 23,
+            q: "Câu 23. Khai triển $P=(x-\\sqrt{3})^{5}$ . Khi đó",
+            items: [
+                { id: "23_a", text: "(a) Hệ số của $x^{4}$ trong khai triển là $5\\sqrt{3}$.", ans: "false", exp: "Hệ số là $C_5^1 (-\\sqrt{3})^1 = -5\\sqrt{3}$. Sai dấu." },
+                { id: "23_b", text: "(b) Hệ số của $x^{2}$ trong khai triển là $-30\\sqrt{3}$.", ans: "true", exp: "Hệ số $x^2$ là $C_5^3 (-\\sqrt{3})^3 = 10 \\times (-3\\sqrt{3}) = -30\\sqrt{3}$. Đúng." },
+                { id: "23_c", text: "(c) Hệ số của x³ trong khai triển là 30.", ans: "true", exp: "Hệ số $x^3$ là $C_5^2 (-\\sqrt{3})^2 = 10 \\times 3 = 30$. Đúng." },
+                { id: "23_d", text: "(d) Hệ số của x trong khai triển là 45.", ans: "true", exp: "Hệ số $x$ là $C_5^4 (-\\sqrt{3})^4 = 5 \\times 9 = 45$. Đúng." }
+            ]
+        },
+        {
+            id: 24,
+            q: "Câu 24. Khai triển $Q=(xy-1)^{5}$. Khi đó",
+            items: [
+                { id: "24_a", text: "a) Số hạng có chứa $x^{2}y^{2}$ là $-10x^{2}y^{2}$", ans: "true", exp: "Số hạng đó là $C_5^3 (xy)^2 (-1)^3 = 10 \\times (-1) x^2y^2 = -10x^2y^2$. Đúng." },
+                { id: "24_b", text: "b) Hệ số của $x^{4}y^{4}$ trong khai triển là -5.", ans: "true", exp: "Hệ số là $C_5^1 (-1)^1 = -5$. Đúng." },
+                { id: "24_c", text: "c) Hệ số của $x^{3}y^{3}$ trong khai triển là 10.", ans: "true", exp: "Hệ số là $C_5^2 (-1)^2 = 10 \\times 1 = 10$. Đúng." },
+                { id: "24_d", text: "d) Hệ số của xy trong khai triển là -10.", ans: "false", exp: "Hệ số xy là $C_5^4 (-1)^4 = 5$. Đề nói -10 là sai." }
+            ]
+        },
+        {
+            id: 25,
+            q: "Câu 25. Khai triển $(1-x)^{6}$. Khi đó",
+            items: [
+                { id: "25_a", text: "a) Hệ số của x² trong khai triển là $C_{6}^{2}$", ans: "true", exp: "Hệ số là $C_6^2 (-1)^2 = C_6^2$. Đúng." },
+                { id: "25_b", text: "b) Hệ số của $x^{3}$ trong khai triển là $C_{6}^{3}$", ans: "false", exp: "Hệ số là $C_6^3 (-1)^3 = -C_6^3$. Sai dấu." },
+                { id: "25_c", text: "c) Hệ số của x³ trong khai triển là $-C_{6}^{5}$", ans: "false", exp: "Hệ số x³ là $-C_6^3$, không phải $-C_6^5$. Sai." },
+                { id: "25_d", text: "d) $C_{6}^{0}-C_{6}^{1}+C_{6}^{2}-C_{6}^{3}+C_{6}^{4}-C_{6}^{5}+C_{6}^{6}=1$", ans: "false", exp: "Đây là khai triển của $(1-1)^6 = 0$. Đề bằng 1 là sai." }
+            ]
+        },
+        {
+            id: 26,
+            q: "Câu 26. Cho $(1-\\frac{1}{2}x)^{5}=a_{0}+a_{1}x+a_{2}x^{2}+a_{3}x^{3}+a_{4}x^{4}+a_{5}x^{5}.$ Khi đó:",
+            items: [
+                { id: "26_a", text: "a) $a_{3}=\\frac{5}{2}$", ans: "false", exp: "$a_3 = C_5^3 (-\\frac{1}{2})^3 = 10 \\times (-\\frac{1}{8}) = -\\frac{5}{4}$. Sai." },
+                { id: "26_b", text: "b) $a_{s}=-\\frac{1}{32}$", ans: "true", exp: "$a_5 = (-\\frac{1}{2})^5 = -\\frac{1}{32}$. Đúng. (Chữ s trong $a_s$ là lỗi đánh máy gốc cho số 5)." },
+                { id: "26_c", text: "c) $\\frac{5}{2}$ Hệ số lớn nhất trong tất cả hệ số là", ans: "true", exp: "Xét các hệ số: $a_0=1, a_1=-\\frac{5}{2}, a_2=10/4=\\frac{5}{2}, a_3=-\\frac{5}{4}, a_4=\\frac{5}{16}, a_5=-\\frac{1}{32}$. Lớn nhất là $\\frac{5}{2}$. Đúng." },
+                { id: "26_d", text: "d) Tổng $a_{0}+a_{1}+a_{2}+a_{3}+a_{4}+a_{5}=\\frac{1}{16}$", ans: "false", exp: "Tổng = thay $x=1$ vào $\\Rightarrow (1-1/2)^5 = (1/2)^5 = 1/32$. Sai." }
+            ]
+        },
+        {
+            id: 27,
+            q: "Câu 27. Khai triển $(x-3)^{4}$ Khi đó",
+            items: [
+                { id: "27_a", text: "(a) Hệ số của $x^{4}$ trong khai triển là 1", ans: "true", exp: "Đúng, hệ số là $C_4^0 = 1$." },
+                { id: "27_b", text: "(b) Hệ số của $x^{3}$ trong khai triển là -12", ans: "true", exp: "Hệ số là $C_4^1 (-3)^1 = -12$. Đúng." },
+                { id: "27_c", text: "(c) Hệ số của $x^{2}$ trong khai triển là 54", ans: "true", exp: "Hệ số là $C_4^2 (-3)^2 = 6 \\times 9 = 54$. Đúng." },
+                { id: "27_d", text: "(d) Tổng các hệ số của các hạng tử có bậc chẵn trong khai triển bằng 134", ans: "false", exp: "$(x-3)^4 = x^4 - 12x^3 + 54x^2 - 108x + 81$. Tổng bậc chẵn: $1 + 54 + 81 = 136$. Sai." }
+            ]
+        },
+        {
+            id: 28,
+            q: "Câu 28. Xét khai triển biểu thức $P(x)=(x+1)^{4}-(x-1)^{4}$.",
+            items: [
+                { id: "28_a", text: "(a) Số hạng tự do trong khai triển bằng 0.", ans: "true", exp: "$P(0) = 1^4 - (-1)^4 = 1 - 1 = 0$. Đúng." },
+                { id: "28_b", text: "(b) Hệ số của x trong khai triển là -8.", ans: "false", exp: "$(x+1)^4 - (x-1)^4 = 2(C_4^1 x^3 + C_4^3 x) = 2(4x^3 + 4x) = 8x^3 + 8x$. Hệ số x là 8, không phải -8. Sai." },
+                { id: "28_c", text: "(c) Tổng các hệ số trong khai triển bằng 14.", ans: "false", exp: "Tổng hệ số $P(1) = (1+1)^4 - (1-1)^4 = 16$. Sai." },
+                { id: "28_d", text: "d) $P(x)>0$ khi $x\\in(0;+\\infty)$.", ans: "true", exp: "$P(x) = 8x^3 + 8x = 8x(x^2+1)$. Với $x > 0$, biểu thức này luôn lớn hơn 0. Đúng." }
+            ]
+        }
+    ];
+
+    // Render UI
+    function renderQuiz() {
+        const partACont = document.getElementById('partA-container');
+        partAData.forEach((item, index) => {
+            let optionsHTML = '';
+            item.options.forEach((opt, oIndex) => {
+                optionsHTML += `
+                    <label class="option-label" id="label-q${item.id}-o${oIndex}">
+                        <input type="radio" name="q${item.id}" value="${oIndex}">
+                        ${opt}
+                    </label>`;
+            });
+            partACont.innerHTML += `
+                <div class="question-block" id="block-q${item.id}">
+                    <div><b>${item.q}</b></div>
+                    <div class="options-grid">${optionsHTML}</div>
+                    <div class="explanation" id="exp-q${item.id}">${item.exp}</div>
+                </div>
+            `;
+        });
+
+        const partBCont = document.getElementById('partB-container');
+        partBData.forEach(item => {
+            let trHTML = '';
+            item.items.forEach(subItem => {
+                trHTML += `
+                    <tr id="tr-${subItem.id}">
+                        <td class="text-left">${subItem.text}</td>
+                        <td style="width: 80px;">
+                            <input type="radio" name="${subItem.id}" value="true">
+                        </td>
+                        <td style="width: 80px;">
+                            <input type="radio" name="${subItem.id}" value="false">
+                        </td>
+                    </tr>
+                    <tr style="display:none;" id="exp-${subItem.id}-row">
+                        <td colspan="3" class="text-left" style="background:#e2e3e5; font-size: 0.9em; padding: 10px;">
+                            <b>Lời giải:</b> ${subItem.exp}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            partBCont.innerHTML += `
+                <div class="question-block" id="block-q${item.id}">
+                    <div><b>${item.q}</b></div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mệnh đề</th>
+                                <th>Đúng</th>
+                                <th>Sai</th>
+                            </tr>
+                        </thead>
+                        <tbody>${trHTML}</tbody>
+                    </table>
+                </div>
+            `;
+        });
+    }
+
+    // Handle Submit
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        let scoreA = 0;
+        let scoreB = 0;
+
+        // Check Part A
+        partAData.forEach(item => {
+            const selected = document.querySelector(`input[name="q${item.id}"]:checked`);
+            if(selected) {
+                if(parseInt(selected.value) === item.ans) {
+                    scoreA += 1;
+                    document.getElementById(`label-q${item.id}-o${selected.value}`).classList.add('correct-answer');
+                } else {
+                    document.getElementById(`label-q${item.id}-o${selected.value}`).classList.add('wrong-answer');
+                    document.getElementById(`label-q${item.id}-o${item.ans}`).classList.add('correct-answer');
+                }
+            } else {
+                document.getElementById(`label-q${item.id}-o${item.ans}`).classList.add('correct-answer');
+            }
+            // Show explanation
+            document.getElementById(`exp-q${item.id}`).style.display = 'block';
+        });
+
+        // Check Part B
+        partBData.forEach(item => {
+            let subScore = 0;
+            item.items.forEach(subItem => {
+                const selected = document.querySelector(`input[name="${subItem.id}"]:checked`);
+                if(selected) {
+                    if(selected.value === subItem.ans) {
+                        subScore += 0.25; // Mỗi ý đúng 0.25đ -> 4 ý đúng = 1đ
+                        document.getElementById(`tr-${subItem.id}`).style.backgroundColor = 'var(--correct-bg)';
+                    } else {
+                        document.getElementById(`tr-${subItem.id}`).style.backgroundColor = 'var(--wrong-bg)';
+                    }
+                } else {
+                    document.getElementById(`tr-${subItem.id}`).style.backgroundColor = 'var(--wrong-bg)';
+                }
+                // Khóa radio
+                const radios = document.getElementsByName(subItem.id);
+                radios.forEach(r => r.disabled = true);
+                
+                // Show explanation
+                document.getElementById(`exp-${subItem.id}-row`).style.display = 'table-row';
+            });
+            scoreB += subScore;
+        });
+
+        // Khóa tất cả radio Phần A
+        const allRadiosA = document.querySelectorAll('#partA-container input[type="radio"]');
+        allRadiosA.forEach(r => r.disabled = true);
+
+        // Hiển thị kết quả
+        const totalScore = scoreA + scoreB;
+        const resultBoard = document.getElementById('result-board');
+        resultBoard.innerHTML = `ĐIỂM CỦA BẠN: ${totalScore} / 28 <br><span style="font-size:16px; font-weight:normal;">(Phần A: ${scoreA}/18 điểm | Phần B: ${scoreB}/10 điểm)</span>`;
+        resultBoard.style.display = 'block';
+        
+        // Cuộn lên đầu
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // Ẩn nút nộp bài
+        document.getElementById('submit-btn').style.display = 'none';
+        
+        // Render lại MathJax sau khi show explanation
+        MathJax.typesetPromise();
+    });
+
+    // Initialize
+    renderQuiz();
+</script>
+
+</body>
+</html>
